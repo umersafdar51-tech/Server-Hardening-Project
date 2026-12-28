@@ -17,14 +17,14 @@ I used Kali Linux as a testing machine to check the Debian server and verify the
 
 ## Tools and Technologies
 
-- **Debian 13:** Server operating system.
-- **Kali Linux:** Testing machine.
-- **Oracle VirtualBox:** Used to run both virtual machines.
-- **UFW:** Firewall configuration.
-- **Fail2Ban:** Protection against repeated failed SSH login attempts.
-- **OpenSSH:** Secure remote access.
-- **Unattended-Upgrades:** Automatic security updates.
-- **Nmap:** Network scanning and port testing.
+- Debian 13: Server operating system.
+- Kali Linux: Testing machine.
+- Oracle VirtualBox: Virtual machine software.
+- UFW: Firewall configuration.
+- Fail2Ban: Protection against repeated failed SSH login attempts.
+- OpenSSH: Secure remote access.
+- Unattended-Upgrades: Automatic security updates.
+- Nmap: Network scanning and port testing.
 
 ## Security Configurations
 
@@ -62,19 +62,44 @@ I used Kali Linux as a testing machine to check the Debian server and verify the
 
 ## Security Testing
 
-I used Nmap from Kali Linux to scan the Debian server after applying the security configurations.
+I used Nmap from Kali Linux to scan the Debian server and observe the effect of firewall configuration.
 
-### After-Hardening Scan
+### Controlled Baseline Scan
 
-The saved Nmap scan showed:
+A controlled baseline scan was captured on 28 December 2026 while UFW was temporarily disabled in the isolated lab environment.
+
+The results showed:
 
 - The Debian server was reachable.
 - SSH port 22 was open.
-- The other 999 scanned TCP ports were filtered.
+- 999 TCP ports were reported closed.
 
-This showed that the firewall was filtering incoming network traffic.
+**Important:** This is a controlled comparison baseline, not the original historical before-hardening scan.
 
-The original before-hardening scan was not preserved, so a reliable raw before-and-after comparison could not be included.
+### After-Hardening Scan
+
+After enabling UFW, another Nmap scan was performed.
+
+The results showed:
+
+- The Debian server was reachable.
+- SSH port 22 remained open.
+- 999 TCP ports were reported filtered.
+
+This demonstrated that UFW was filtering incoming network traffic.
+
+### Scan Comparison
+
+| Result | Controlled Baseline | After Hardening |
+|---|---|---|
+| UFW status | Temporarily disabled | Enabled |
+| Closed TCP ports | 999 | Not reported |
+| Filtered TCP ports | Not reported | 999 |
+| SSH port 22 | Open | Open |
+
+A closed port means the target responded but no service was listening. A filtered port means the firewall prevented Nmap from determining whether the port was open or closed.
+
+This comparison demonstrates firewall filtering behavior. It does not prove that every security risk has been eliminated.
 
 ### SSH Connectivity Test
 
@@ -88,13 +113,13 @@ After configuring permanent IP addresses and restarting both virtual machines, I
 
 The repository contains the following folders:
 
-- **Configuration-Files:** Contains SSH, Fail2Ban and automatic update configuration files.
-- **Scan-Results:** Contains the saved Nmap scan output.
-- **Documentation:** Contains the hardening steps and security testing documentation.
+- `Configuration-Files`: Contains SSH, Fail2Ban and automatic update configuration files.
+- `Scan-Results`: Contains raw Nmap scan outputs.
+- `Documentation`: Contains hardening steps and security testing documentation.
 
 ## Limitations and Out of Scope
 
-- The original raw before-hardening Nmap scan was not preserved.
+- The original historical before-hardening Nmap scan was not preserved; a controlled baseline was captured later.
 - A live Fail2Ban IP ban test was not completed.
 - SSH password authentication remains enabled; SSH key-only authentication was not implemented.
 - Advanced kernel security settings were not included in this project.
@@ -105,6 +130,6 @@ The repository contains the following folders:
 
 In this project, I improved the security of a Debian 13 server using SSH hardening, UFW firewall, Fail2Ban and automatic security updates.
 
-I also used Kali Linux and Nmap to test the server and verified that remote SSH access worked after restarting both virtual machines.
+I used Kali Linux and Nmap to test the server and compare firewall behavior before and after enabling UFW. I also verified remote SSH access after restarting both virtual machines.
 
 This project helped me understand practical server security, firewall configuration, remote access and basic system hardening.
